@@ -1,0 +1,7 @@
+symbol,venues,period,mode,bps,signals,below_minimum,rejected,completed,wins,rescues,net,drawdown_pct,unresolved,liquidity_rejected,early_exits,staged_imbalance_minutes,max_staged_exposure_usdt,end_exclusive_utc,full_quarter,attempts,partially_filled_entries,completed_pnl,unwind_pnl,funding,price_pnl_before_adjustment,fees,execution
+BTC,binance / bybit,Q2_2026,filtered,3,0,0,0,0,0,0,0.0,0.0,,0,0,0,0.0,2026-07-01T00:00:00+00:00,True,0,0,0,0,0,0,0,0
+BTC,binance / bybit,Q2_2026,filtered,6,0,0,0,0,0,0,0.0,0.0,,0,0,0,0.0,2026-07-01T00:00:00+00:00,True,0,0,0,0,0,0,0,0
+AIO,binance / bybit,Q2_2026,filtered,3,12,12,0,0,0,0,0.0,0.0,,0,0,0,0.0,2026-07-01T00:00:00+00:00,True,0,0,0,0,0,0,0,0
+AIO,binance / bybit,Q2_2026,filtered,6,4,4,0,0,0,0,0.0,0.0,,0,0,0,0.0,2026-07-01T00:00:00+00:00,True,0,0,0,0,0,0,0,0
+DAM,binance / gate,Q2_2026,filtered,3,6,4,1,1,1,0,0.444959348111297,-0.007471763415534127,,0,0,0,0.0,2026-04-29T09:00:00+00:00,False,2,1,0.40557663866275107,0.03938270944854594,0.5155192007892799,0.07200000000000108,0.095195252675,0.04736459999999999
+DAM,binance / gate,Q2_2026,filtered,6,2,0,1,1,1,0,0.397596745438932,-0.00747177929909526,,0,0,0,0.0,2026-04-29T09:00:00+00:00,False,2,1,0.3692648265387106,0.028331918900221353,0.5155192007892799,0.07199999999999854,0.09519325534999999,0.09472919999999999

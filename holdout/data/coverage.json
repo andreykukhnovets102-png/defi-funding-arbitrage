@@ -1,0 +1,70 @@
+[
+  {
+    "end_exclusive_utc": "2026-07-01T00:00:00+00:00",
+    "expected_hours": 2184,
+    "funding_events": 273,
+    "mark_hours": 2184,
+    "missing_trade_hours": [],
+    "symbol": "BTC",
+    "trade_hours": 2184,
+    "venue": "binance"
+  },
+  {
+    "end_exclusive_utc": "2026-07-01T00:00:00+00:00",
+    "expected_hours": 2184,
+    "funding_events": 273,
+    "mark_hours": 2184,
+    "missing_trade_hours": [],
+    "symbol": "BTC",
+    "trade_hours": 2184,
+    "venue": "bybit"
+  },
+  {
+    "end_exclusive_utc": "2026-07-01T00:00:00+00:00",
+    "expected_hours": 2184,
+    "funding_events": 545,
+    "mark_hours": 2184,
+    "missing_trade_hours": [],
+    "symbol": "AIO",
+    "trade_hours": 2184,
+    "venue": "binance"
+  },
+  {
+    "end_exclusive_utc": "2026-07-01T00:00:00+00:00",
+    "expected_hours": 2184,
+    "funding_events": 546,
+    "mark_hours": 2184,
+    "missing_trade_hours": [],
+    "symbol": "AIO",
+    "trade_hours": 2184,
+    "venue": "bybit"
+  },
+  {
+    "end_exclusive_utc": "2026-04-29T09:00:00+00:00",
+    "expected_hours": 681,
+    "funding_events": 171,
+    "mark_hours": 681,
+    "missing_trade_hours": [],
+    "symbol": "DAM",
+    "trade_hours": 681,
+    "venue": "binance"
+  },
+  {
+    "empty_trade_hours_verified_against_tape": 6,
+    "end_exclusive_utc": "2026-04-29T09:00:00+00:00",
+    "expected_hours": 681,
+    "funding_events": 174,
+    "mark_hours": 681,
+    "missing_trade_hours": [
+      1775188800000,
+      1775196000000,
+      1775617200000,
+      1776574800000,
+      1776596400000,
+      1776729600000
+    ],
+    "symbol": "DAM",
+    "trade_hours": 675,
+    "venue": "gate"
+  }
+]

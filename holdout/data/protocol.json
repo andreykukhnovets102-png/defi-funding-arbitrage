@@ -1,0 +1,27 @@
+{
+  "capital": 10000,
+  "dam_halt_source": "https://www.binance.com/en/support/announcement/detail/1d2b6970facd470dbba6a674e1595bd4",
+  "end_by_symbol": {
+    "AIO": "2026-07-01T00:00:00+00:00",
+    "BTC": "2026-07-01T00:00:00+00:00",
+    "DAM": "2026-04-29T09:00:00+00:00"
+  },
+  "end_exclusive_utc": "2026-07-01T00:00:00+00:00",
+  "engine_sha256": "99d1e04c288f475c56c3b0ee2bff3588a8f2b8c0db83472ccb15bf6144992d87",
+  "fees": {
+    "binance": 0.0005,
+    "bybit": 0.00055,
+    "gate": 0.00075
+  },
+  "filtered": true,
+  "friction_bps": [
+    3,
+    6
+  ],
+  "hold_hours": 24,
+  "metadata_sha256": "9b387c0b0b964f917ea1e92d4359afc5a57dbb858c162718fad863613d9efc49",
+  "period": "Q2_2026",
+  "size_share": 0.05,
+  "sliced_exit": true,
+  "start_utc": "2026-04-01T00:00:00+00:00"
+}

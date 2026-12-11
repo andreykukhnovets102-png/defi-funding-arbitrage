@@ -1,0 +1,11 @@
+{
+  "https://data.binance.vision/data/futures/um/daily/aggTrades/AIOUSDT/AIOUSDT-aggTrades-2025-10-11.zip": "73515c3d850fcfdd2fa66f972447af63ab9ca41e83b3606dd511c07c3ad16f5d",
+  "https://data.binance.vision/data/futures/um/daily/aggTrades/AIOUSDT/AIOUSDT-aggTrades-2025-10-15.zip": "9a1ec2d4ce3b27cd1dfcac6af25c9e090d893c2985892c4349f4d01a4cf6e807",
+  "https://data.binance.vision/data/futures/um/daily/aggTrades/AIOUSDT/AIOUSDT-aggTrades-2025-12-31.zip": "7906745687ca964999e09aca66b589cc9329dc25bb97b9a0c44ffe99206fa1c2",
+  "https://data.binance.vision/data/futures/um/daily/aggTrades/DAMUSDT/DAMUSDT-aggTrades-2026-03-02.zip": "a14e7de116a026ea662a576645a2f89823d82a9be4f08df244da5d3ed185503c",
+  "https://data.binance.vision/data/futures/um/daily/aggTrades/DAMUSDT/DAMUSDT-aggTrades-2026-03-03.zip": "f81f17eeb3a85925433ec778ed90b3b57b4859060bf5c0191ba383bd383f065e",
+  "https://download.gatedata.org/futures_usdt/trades/202603/DAM_USDT-202603.csv.gz": "cb49df0d75657d27b7656bb1b05a8d6915d9f1ed776d88cf3d3d1903766a6375",
+  "https://public.bybit.com/trading/AIOUSDT/AIOUSDT2025-10-11.csv.gz": "25bb91b98c9e1c9ccae65188abfd441c51c9c4abd5b8df2eecbd57020f8d423b",
+  "https://public.bybit.com/trading/AIOUSDT/AIOUSDT2025-10-15.csv.gz": "5a96e2cdba9acf2ccd95d189d0930c43239a34d8961a6ea0994a8e111b358098",
+  "https://public.bybit.com/trading/AIOUSDT/AIOUSDT2025-12-31.csv.gz": "e93ea58460cf0d6cc6cfb4e764012b61e4fa0e346409632dfc7cf6f5111b6130"
+}

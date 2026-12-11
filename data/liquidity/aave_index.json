@@ -1,0 +1,26 @@
+[
+  {
+    "target": 1759276800,
+    "block": 23479243,
+    "hash": "0x0b6c2373db136669e187029cb13c2893a69d9e5d6bcc97044d38e83123cf5a76",
+    "timestamp": 1759276799,
+    "index": 1141001669268479035220618461,
+    "rpc": "https://eth.drpc.org"
+  },
+  {
+    "target": 1767225600,
+    "block": 24136052,
+    "hash": "0xa08a367ae7bf2f0d018a5001dcf3084e36aa7ce78957ca3b6a4eedc8e59a2474",
+    "timestamp": 1767225599,
+    "index": 1151614270452503405662201877,
+    "rpc": "https://eth.drpc.org"
+  },
+  {
+    "target": 1775001600,
+    "block": 24781026,
+    "hash": "0xa66185ac20df0d3bb59ad13ef3b0bd3a4eca5b5058504794a554cb74abf529bd",
+    "timestamp": 1775001599,
+    "index": 1157993101422999907553612211,
+    "rpc": "https://eth-mainnet.public.blastapi.io"
+  }
+]
