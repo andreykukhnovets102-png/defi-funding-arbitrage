@@ -8,6 +8,7 @@ def main():
     parser.add_argument("--data-dir", type=Path, default=Path("data/liquidity"))
     parser.add_argument("--holdout-data-dir", type=Path, default=Path("holdout/data"))
     parser.add_argument("--result-dir", type=Path)
+    parser.add_argument("--entry-results-dir", type=Path, default=Path("results/entry_comparison"))
     parser.add_argument("--pdf", type=Path, default=Path("docs/whitepaper.pdf"))
     args = parser.parse_args()
     if args.command == "liquidity":
@@ -23,7 +24,7 @@ def main():
         from .liquidity_report import render
 
         args.pdf.parent.mkdir(parents=True, exist_ok=True)
-        render(args.result_dir or Path("results/liquidity"), args.pdf)
+        render(args.result_dir or Path("results/liquidity"), args.pdf, args.entry_results_dir)
 
 
 if __name__ == "__main__":

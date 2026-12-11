@@ -12,10 +12,10 @@
 python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v
 python -m perp_mvp liquidity
-python -m perp_mvp report
 python compare_executions.py
 python holdout/run_holdout.py
 python -m perp_mvp entry-comparison
+python -m perp_mvp report
 ```
 
 В основных результатах IV квартал 2025 и I квартал 2026 использованы при выборе правила исполнения. Во II квартале 2026 правила зафиксированы. При поправке 3 б. п. на исполнение BTC и AIO дали 0 USDT, DAM дал +0,445 USDT до прекращения торгов на Binance.

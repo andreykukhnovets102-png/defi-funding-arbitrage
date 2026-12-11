@@ -7,15 +7,17 @@ from .report import (A4, TA_CENTER, BaseDocTemplate, Frame, FrameBreak, Image,
                      configure_fonts, format_axis, number, plt, read_csv)
 
 
-def render(results, output):
+def render(results, output, entry_results):
     configure_fonts()
     rows = read_csv(results/'summary.csv')
     records = read_csv(results/'trades.csv')
     lending = read_csv(results/'aave.csv')
+    entry_rows = {(r['symbol'],r['period'],r['bps'],r['entry_policy']):r
+                  for r in read_csv(entry_results/'summary.csv')}
     def item(symbol, period, mode='filtered', bps=3):
         return next(r for r in rows if (r['symbol'],r['period'],r['mode'],r['bps'])==(symbol,period,mode,str(bps)))
-    def num(value):
-        return number(float(value),signed=True) if value else 'н/д'
+    def num(value, decimals=2):
+        return number(float(value),decimals=decimals,signed=True) if value else 'н/д'
     first, second = 'Q4_2025','Q1_2026'
     exit_comparisons = [(s,q) for s in ('AIO','DAM') for q in (first,second)]
 
@@ -91,6 +93,7 @@ def render(results, output):
       f'{num(item("AIO",second)["net"])} USDT, на DAM — {num(item("DAM",first)["net"])} и '
       f'{num(item("DAM",second)["net"])} USDT за IV квартал 2025 и I квартал 2026 г. '
       'Выход при улучшении базиса на 20 б. п. снизил результат в четырёх сравнениях. '
+      'Вход по меньшему объёму заметно улучшил итог AIO в I квартале. '
       'На BTC входных сигналов не возникло.')
     p('<i>Ключевые слова.</i> Perp–Perp, funding, ликвидность, базис, частичное исполнение.','small')
     h('I. Постановка задачи')
@@ -144,19 +147,24 @@ def render(results, output):
       'q<sub>max</sub> — общий биржевой лимит, Δq — общий шаг лота. При объёме ниже '
       'минимума заявка пропускается. При отсутствии часовой сделки пропущенный оборот '
       'равен нулю. При отсутствии предыдущего закрытия сигнал пропускается.')
-    p('Размер не зависит от оборота минуты входа. Отдельно на этапе исполнения '
-      'лимитируем участие 10% фактического объёма сделок той же стороны агрессора. '
-      'Накопленный доступный объём округляется по шагу лота.')
+    p('В исходном варианте размер определяем по формуле (4). При исполнении '
+      'лимит участия составляет 10% объёма сделок той же стороны агрессора. '
+      'Доступный объём округляем вниз по общему шагу лота.')
+    p('<b>Вход по меньшему объёму.</b> С 6-й секунды до конца первой минуты '
+      'оцениваем доступный объём на каждой стороне по тому же лимиту участия. '
+      'На 6-й секунде второй минуты выставляем две заявки на минимум из этих '
+      'двух объёмов и лимита q. Если размер ниже биржевого минимума, вход пропускаем.')
     p('Сценарные поправки составляют 3 и 6 б. п. на одно исполнение. '
       'К цене покупки прибавляем поправку, из цены продажи вычитаем. Комиссии '
       'составляют 5 б. п. на Binance, 5,5 на Bybit и 7,5 на Gate.')
 
     page()
     h('V. Частичные исполнения')
-    p('Заявки направляются через час после сигнала и через шесть секунд после начала '
-      'соответствующего часа. Пара открыта, если обе ноги исполнены полностью до конца '
-      'первой минуты. При частичном исполнении остаток заявки отменяется, а исполненные '
-      'ноги закрываются по доступным встречным сделкам.')
+    p('Исходные заявки направляем через час после сигнала, на 6-й секунде '
+      'соответствующего часа. Для исходного входа срок истекает в конце первой минуты, '
+      'для входа по меньшему объёму в конце второй. Пара открыта после полного '
+      'исполнения обеих заявок. При недоборе отменяем остатки и закрываем набранные части '
+      'по встречным сделкам.')
     p('Плановый выход запускается через 24 часа после часа входа. Размер следующей '
       'порции ограничен 10% объёма сделок нужной стороны за предыдущую минуту '
       'на каждой бирже. При равных остатках выставляем одинаковый объём на обеих '
@@ -247,13 +255,25 @@ def render(results, output):
         p(f'{symbol}, {len(common)} пар. Чистый PnL по таймеру '
           f'{num(sum(timed[t] for t in common))} USDT, при раннем выходе '
           f'{num(sum(early[t] for t in common))} USDT.','small')
-    h('IX. Заключение')
-    p('Для MVP фиксируем лимит 5% и выход порциями по таймеру. При 3 б. п. AIO '
-      'и DAM с фильтром дали положительный результат в IV квартале и отрицательный '
-      'в I квартале. Эти периоды использовались при выборе параметров. '
-      'Для оценки результата выбранного правила нужна новая выборка.')
+    h('IX. Сравнение правил входа')
+    entry_policies = ('original','second_minute','previous_minute_minimum')
+    entry_cases = [('AIO',first,'IV 2025'),('AIO',second,'I 2026'),
+                   ('DAM',first,'IV 2025'),('DAM',second,'I 2026'),('DAM','Q2_2026','II 2026')]
+    entry_table = [['Актив, квартал','1-я мин.','2-я мин.','2-я мин.<br/>с лимитом']]
+    for symbol,period,quarter in entry_cases:
+        entry_table.append([f'{symbol} {quarter}'] +
+                           [num(entry_rows[symbol,period,'3',rule]['net'],3) for rule in entry_policies])
+    table('<b>Таблица VII.</b> PnL (USDT) при 3 б. п. на исполнение.',
+          entry_table,[.31,.21,.21,.27])
+    unwind_counts = [sum(int(entry_rows[s,q,'3',rule]['unwind_count']) for s,q,_ in entry_cases)
+                     for rule in entry_policies]
+    p('Вход на второй минуте с исходным размером служит контролем задержки. '
+      f'При таком времени входа лимит сократил число закрытий после неполного входа '
+      f'с {unwind_counts[1]} до {unwind_counts[2]}. '
+      'По DAM во II квартале данные доступны до 29 апреля. Результаты получены '
+      'ретроспективно. У BTC и AIO во II квартале итог по всем вариантам равен нулю.','small')
     colbreak()
-    h('Частичные исполнения')
+    h('X. Заключение')
     def unwound(symbol, period):
         return sum(float(r['net']) for r in records if r['symbol']==symbol and r['period']==period
                    and r['mode']=='filtered' and r['bps']=='3' and r['status']=='unwound')
@@ -261,6 +281,10 @@ def render(results, output):
       f'на AIO и {number(abs(unwound("DAM",second)))} USDT на DAM. При выходе порциями '
       'поддерживаем равный объём ног с поправкой на очередность исполнений. '
       'До завершения встречного ордера остаётся направленная экспозиция.')
+    p('Для исходной стратегии сохраняем лимит 5% и выход по таймеру. Новый вход '
+      'дал почти нулевой итог на AIO в I квартале и снизил результат DAM во II квартале. '
+      'Объём прошедшей минуты ограничивает размер заявок. Равенство исполнений '
+      'зависит от ликвидности в момент входа.')
     h('Источники')
     references=[
         ('Krestenko A., Butov M., Berezovskiy R., Bolotin D. Dynamic Collateral Control for Permissionless Spot Perpetual Basis Trading. arXiv:2605.05089v1.',
@@ -275,8 +299,8 @@ def render(results, output):
          'https://aave.com/docs/aave-v3/smart-contracts/pool')]
     for n,(label,url) in enumerate(references,1):
         p(f'[{n}] <link href="{url}">{label}</link>','small')
-    p('Команды воспроизведения, данные и журналы исполнения включены в архив. '
-      'Технические допущения и схема файлов описаны в README.','small')
+    p('Команды воспроизведения, данные и журналы исполнения доступны в репозитории. '
+      'Сравнение правил входа сохранено в results/entry_comparison/summary.csv.','small')
 
     def footer(canvas,doc):
         canvas.setFont('Paper',9)
