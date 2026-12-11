@@ -20,6 +20,21 @@ def render(results, output, entry_results):
         return number(float(value),decimals=decimals,signed=True) if value else 'н/д'
     first, second = 'Q4_2025','Q1_2026'
     exit_comparisons = [(s,q) for s in ('AIO','DAM') for q in (first,second)]
+    entry_policies = ('original','second_minute','previous_minute_minimum')
+    _, delayed_entry, limited_entry = entry_policies
+    entry_cases = [('AIO',first,'IV 2025'),('AIO',second,'I 2026'),
+                   ('DAM',first,'IV 2025'),('DAM',second,'I 2026'),('DAM','Q2_2026','II 2026')]
+
+    def entry_total(rule, metric):
+        return sum(int(entry_rows[s,q,'3',rule][metric]) for s,q,_ in entry_cases)
+
+    delayed_unwinds = entry_total(delayed_entry,'unwind_count')
+    limited_unwinds = entry_total(limited_entry,'unwind_count')
+    delayed_pairs = entry_total(delayed_entry,'completed')
+    limited_pairs = entry_total(limited_entry,'completed')
+
+    def entry_pnl(symbol, period, rule):
+        return num(entry_rows[symbol,period,'3',rule]['net'],3)
 
     def exit_counts(bps):
         differences = [float(item(s,q,bps=bps)['net'])-float(item(s,q,'filtered_early',bps)['net'])
@@ -92,9 +107,10 @@ def render(results, output, entry_results):
       f'результат варианта с фильтром на AIO составил {num(item("AIO",first)["net"])} и '
       f'{num(item("AIO",second)["net"])} USDT, на DAM — {num(item("DAM",first)["net"])} и '
       f'{num(item("DAM",second)["net"])} USDT за IV квартал 2025 и I квартал 2026 г. '
-      'Выход при улучшении базиса на 20 б. п. снизил результат в четырёх сравнениях. '
-      'Вход по меньшему объёму заметно улучшил итог AIO в I квартале. '
-      'На BTC входных сигналов не возникло.')
+      'При одинаковом времени входа ограничение по меньшему объёму снизило число '
+      f'закрытий после неполного входа с {delayed_unwinds} до {limited_unwinds}, '
+      f'а число открытых пар с {delayed_pairs} до {limited_pairs}. '
+      'Влияние на чистый PnL зависело от инструмента и периода.')
     p('<i>Ключевые слова.</i> Perp–Perp, funding, ликвидность, базис, частичное исполнение.','small')
     h('I. Постановка задачи')
     p('В паре линейных контрактов одинаковый объём в монетах устраняет общую ценовую '
@@ -221,8 +237,8 @@ def render(results, output, entry_results):
         for bps in (3,6)],[.15,.2125,.2125,.2125,.2125])
     colbreak()
     story.append(Image(str(chart),width=col-12,height=(col-12)*3.3/4.1))
-    p('<b>Рис. 1.</b> Накопленный PnL с фильтром при 3 б. п. График показывает '
-      'изменение капитала во время открытых позиций и после закрытия.','small')
+    p('<b>Рис. 1.</b> Накопленный PnL при исходном входе с фильтром и поправке '
+      '3 б. п. за исполнение. График учитывает открытые и закрытые позиции.','small')
     table('<b>Таблица V.</b> Пассивные ориентиры, USDT.',[
         ['Ориентир','IV кв. 2025','I кв. 2026']]+
         [[f'Статика {s}',num(item(s,first,'static')['net']),num(item(s,second,'static')['net'])]
@@ -256,22 +272,18 @@ def render(results, output, entry_results):
           f'{num(sum(timed[t] for t in common))} USDT, при раннем выходе '
           f'{num(sum(early[t] for t in common))} USDT.','small')
     h('IX. Сравнение правил входа')
-    entry_policies = ('original','second_minute','previous_minute_minimum')
-    entry_cases = [('AIO',first,'IV 2025'),('AIO',second,'I 2026'),
-                   ('DAM',first,'IV 2025'),('DAM',second,'I 2026'),('DAM','Q2_2026','II 2026')]
     entry_table = [['Актив, квартал','1-я мин.','2-я мин.','2-я мин.<br/>с лимитом']]
     for symbol,period,quarter in entry_cases:
         entry_table.append([f'{symbol} {quarter}'] +
-                           [num(entry_rows[symbol,period,'3',rule]['net'],3) for rule in entry_policies])
-    table('<b>Таблица VII.</b> PnL (USDT) при 3 б. п. на исполнение.',
+                           [entry_pnl(symbol,period,rule) for rule in entry_policies])
+    table('<b>Таблица VII.</b> PnL трёх правил входа (USDT), 3 б. п. за исполнение.',
           entry_table,[.31,.21,.21,.27])
-    unwind_counts = [sum(int(entry_rows[s,q,'3',rule]['unwind_count']) for s,q,_ in entry_cases)
-                     for rule in entry_policies]
-    p('Вход на второй минуте с исходным размером служит контролем задержки. '
-      f'При таком времени входа лимит сократил число закрытий после неполного входа '
-      f'с {unwind_counts[1]} до {unwind_counts[2]}. '
-      'По DAM во II квартале данные доступны до 29 апреля. Результаты получены '
-      'ретроспективно. У BTC и AIO во II квартале итог по всем вариантам равен нулю.','small')
+    p('На AIO в I квартале перенос входа на вторую минуту изменил PnL с '
+      f'{entry_pnl("AIO",second,"original")} до {entry_pnl("AIO",second,delayed_entry)} USDT. '
+      'При том же времени подачи ограничение объёма изменило итог с '
+      f'{entry_pnl("AIO",second,delayed_entry)} до {entry_pnl("AIO",second,limited_entry)} USDT.','small')
+    p('По DAM во II квартале данные доступны до 29 апреля. У BTC и AIO во II квартале '
+      'итог по всем вариантам равен нулю. Новое правило оценено ретроспективно.','small')
     colbreak()
     h('X. Заключение')
     def unwound(symbol, period):
@@ -281,10 +293,14 @@ def render(results, output, entry_results):
       f'на AIO и {number(abs(unwound("DAM",second)))} USDT на DAM. При выходе порциями '
       'поддерживаем равный объём ног с поправкой на очередность исполнений. '
       'До завершения встречного ордера остаётся направленная экспозиция.')
-    p('Для исходной стратегии сохраняем лимит 5% и выход по таймеру. Новый вход '
-      'дал почти нулевой итог на AIO в I квартале и снизил результат DAM во II квартале. '
-      'Объём прошедшей минуты ограничивает размер заявок. Равенство исполнений '
-      'зависит от ликвидности в момент входа.')
+    p(f'При входе на второй минуте ограничение по меньшему объёму снизило число '
+      f'закрытий после неполного входа с {delayed_unwinds} до {limited_unwinds}. '
+      f'Число полностью открытых пар сократилось с {delayed_pairs} до {limited_pairs}. '
+      'Равенство исполнений зависит от ликвидности в момент отправки заявок.')
+    p('На DAM во II квартале при входе на второй минуте лимит улучшил PnL с '
+      f'{entry_pnl("DAM","Q2_2026",delayed_entry)} до {entry_pnl("DAM","Q2_2026",limited_entry)} USDT. '
+      f'Исходный вход на первой минуте принёс {entry_pnl("DAM","Q2_2026","original")} USDT. '
+      'Эффект ограничения на PnL зависел от инструмента и периода.')
     h('Источники')
     references=[
         ('Krestenko A., Butov M., Berezovskiy R., Bolotin D. Dynamic Collateral Control for Permissionless Spot Perpetual Basis Trading. arXiv:2605.05089v1.',
