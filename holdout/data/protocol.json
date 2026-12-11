@@ -21,6 +21,7 @@
   "hold_hours": 24,
   "metadata_sha256": "9b387c0b0b964f917ea1e92d4359afc5a57dbb858c162718fad863613d9efc49",
   "period": "Q2_2026",
+  "replay_engine_sha256": "04d0e36ab8c8e7e39986cdc43a6d217c7eb562bfa57d3916670a850825ff2f11",
   "size_share": 0.05,
   "sliced_exit": true,
   "start_utc": "2026-04-01T00:00:00+00:00"

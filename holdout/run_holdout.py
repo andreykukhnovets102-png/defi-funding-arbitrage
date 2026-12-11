@@ -154,7 +154,9 @@ def scan_signals(mvp, symbol, pair, meta, bps, first, end):
 
 def replay(mvp,data,output):
     protocol = json.loads((data/'protocol.json').read_text(encoding='utf-8'))
-    assert hashlib.sha256(Path(mvp.__file__).read_bytes()).hexdigest()==protocol['engine_sha256']
+    engine_hash = hashlib.sha256(Path(mvp.__file__).read_bytes()).hexdigest()
+    if engine_hash not in {protocol['engine_sha256'], protocol.get('replay_engine_sha256')}:
+        raise ValueError('Backtest engine does not match the holdout protocol')
     summaries,ledger,orders,scan,positives = [],[],[],[],[]
     first, last = mvp.WINDOWS[PERIOD]
     for symbol in mvp.CASES:

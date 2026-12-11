@@ -1,6 +1,7 @@
 import unittest
 
-from perp_mvp.liquidity import (H, Market, candidate, convergence, liquidity_coverage,
+from perp_mvp.liquidity import (H, MINUTE, Market, candidate, convergence, liquidity_coverage,
+                               matched_entry_quantity,
                                order_size, slice_targets, tape_fill)
 
 
@@ -44,6 +45,18 @@ class LiquidityTests(unittest.TestCase):
         self.assertEqual((qty,when), (10,8000))
         self.assertAlmostEqual(notional, 30.009)
         self.assertAlmostEqual(friction, .009)
+
+    def test_entry_size_uses_the_smaller_observed_side_and_rounds_down(self):
+        entry = 30*H
+        tapes = [
+            [(entry+6_000, 1, 2, 220)],
+            [(entry+5_000, -1, 2, 5_000), (entry+6_000, 1, 2, 5_000),
+             (entry+8_000, -1, 2, 165), (entry+MINUTE, -1, 2, 5_000)],
+        ]
+        markets = [Market({}, {}, {}, [], {entry: tape}) for tape in tapes]
+        args = (markets, ('binance', 'bybit'), (1, -1), entry)
+        self.assertEqual(matched_entry_quantity(*args, 20, 3, 'AIO'), 15)
+        self.assertEqual(matched_entry_quantity(*args, 12, 3, 'AIO'), 12)
 
     def test_signal_ignores_funding_at_decision_clock(self):
         clock = 48*H

@@ -5,7 +5,8 @@ import csv
 import gzip
 import json
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from typing import Literal
 from pathlib import Path
 from collections import defaultdict
 from .data import iso, timestamp
@@ -48,9 +49,12 @@ class ExecutionPolicy:
     size_share: float = PARTICIPATION
     minimum_hour_coverage: float = 0.
     convergence_bps: float | None = None
+    entry_rule: Literal['first_minute', 'second_minute', 'previous_minute_volume'] = 'first_minute'
 
 
 MVP_EXECUTION = ExecutionPolicy(.05, convergence_bps=math.inf)
+SECOND_MINUTE_ENTRY = replace(MVP_EXECUTION, entry_rule='second_minute')
+VOLUME_MATCHED_ENTRY = replace(MVP_EXECUTION, entry_rule='previous_minute_volume')
 EARLY_EXIT_COMPARISON = ExecutionPolicy(.05, convergence_bps=20)
 MVP_FRICTION_BPS = (3, 6)
 
@@ -189,11 +193,23 @@ def tape_fill(prints, desired, side, start, end, step, bps):
     return filled, value, friction, last
 
 
-def run(symbol, markets, info, period, mode, bps, rescue=True, policy=ExecutionPolicy()):
+def matched_entry_quantity(markets, venues, sides, entry, target, step, symbol):
+    """Limit both orders by the observed volume on the sides to be traded."""
+    capacities = []
+    for market, venue, side in zip(markets, venues, sides):
+        if entry not in market.tape:
+            raise MissingTape(symbol, venue, entry)
+        volume, *_ = tape_fill(market.tape[entry], target, side,
+                               entry+DELAY_MS, entry+MINUTE, step, 0)
+        capacities.append(volume)
+    return min(capacities)
+
+
+def run(symbol, markets, info, period, mode, bps, rescue=True, policy=ExecutionPolicy(), *, window=None):
     from .liquidity_wallets import Parameters, TapeWallets
 
     venues = CASES[symbol]
-    start, end = WINDOWS[period]
+    start, end = WINDOWS[period] if window is None else window
     cash = TapeWallets(params=Parameters(venues))
     reserve = CAPITAL - sum(cash)
     buffer = {int(k): v for k, v in info['buffer'].items()} if mode == 'filtered' else {}
@@ -225,6 +241,15 @@ def run(symbol, markets, info, period, mode, bps, rescue=True, policy=ExecutionP
             t += H
             continue
         entry = t+H
+        entry_minute = entry if policy.entry_rule=='first_minute' else entry+MINUTE
+        entry_deadline = entry_minute+MINUTE
+        if policy.entry_rule=='previous_minute_volume':
+            quantity = matched_entry_quantity(markets,venues,sides,entry,quantity,step,symbol)
+            if not quantity or any(quantity*m.prices[t-H][3] < minimum
+                                   for m, minimum in zip(markets, info['min_notional'])):
+                liquidity_rejected += 1
+                t += H
+                continue
         exit_ = end-(RESCUE_HOURS+1)*H if mode=='static' else t+25*H
         starting_equity = reserve + sum(cash)
         fees = friction = funding = cashflow = 0.
@@ -301,7 +326,7 @@ def run(symbol, markets, info, period, mode, bps, rescue=True, policy=ExecutionP
                                               exposure*max(m.marks[hour][0] for m in markets))
 
         for i,d in enumerate(sides):
-            q,value,_ = order(i,d,quantity,entry,entry+DELAY_MS,entry+MINUTE,'entry')
+            q,value,_ = order(i,d,quantity,entry,entry_minute+DELAY_MS,entry_deadline,'entry')
             position[i] = d*q
             if q:
                 entry_price[i] = value/q
@@ -309,7 +334,7 @@ def run(symbol, markets, info, period, mode, bps, rescue=True, policy=ExecutionP
         if not completed:
             rejected += 1
             for i,q in enumerate(position):
-                closed,value,last = order(i,-sides[i],abs(q),entry,entry+MINUTE,entry+EXIT_MINUTES*MINUTE,'unwind')
+                closed,value,last = order(i,-sides[i],abs(q),entry,entry_deadline,entry+EXIT_MINUTES*MINUTE,'unwind')
                 position[i] -= sides[i]*closed
                 if closed:
                     cash.apply(i,'settle',last,amount=sides[i]*(value-closed*entry_price[i]))
